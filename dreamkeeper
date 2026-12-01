@@ -1,0 +1,451 @@
+
+/*
+  AGENT 003 — LUCID DREAM EDITION
+  Waveshare ESP32-S3 Touch AMOLED 1.64 V1.1
+  LVGL 8.x + original Waveshare driver
+
+  7 tap screens:
+  0 Pink Cat
+  1 Count Your Fingers
+  2 Look At The Clock
+  3 Read This Twice
+  4 Classified Scanner
+  5 Dream Incubation
+  6 Giant A
+
+  Two-hour reality-check reminder.
+*/
+
+#include <Arduino.h>
+#include <lvgl.h>
+#include <math.h>
+#include "lcd_bsp.h"
+#include "FT3168.h"
+
+#define BLACK  0x000000
+#define WHITE  0xFFFFFF
+#define PINK   0xFF69C5
+#define LIGHT  0xFFD1EB
+#define GREEN  0x00FF88
+#define PURPLE 0xB987FF
+#define GRAY   0x999999
+
+static lv_obj_t *screen = NULL;
+static lv_obj_t *eye_l = NULL;
+static lv_obj_t *eye_r = NULL;
+static lv_obj_t *scan_dot = NULL;
+
+static uint8_t mode = 0;
+static bool blinking = false;
+static bool reminder_due = false;
+static float scan_angle = 0;
+static uint32_t frame_count = 0;
+
+// ------------------------------------
+// OBJECT HELPERS
+// ------------------------------------
+
+static lv_obj_t *make_label(
+  const char *txt,
+  int y,
+  uint32_t col
+) {
+  lv_obj_t *obj = lv_label_create(screen);
+
+  lv_label_set_text(obj, txt);
+  lv_obj_set_style_text_font(
+    obj, &lv_font_montserrat_14, 0
+  );
+  lv_obj_set_style_text_color(
+    obj, lv_color_hex(col), 0
+  );
+  lv_obj_align(
+    obj, LV_ALIGN_TOP_MID, 0, y
+  );
+
+  return obj;
+}
+
+static lv_obj_t *make_rect(
+  int x, int y, int w, int h,
+  uint32_t col, int radius
+) {
+  lv_obj_t *obj = lv_obj_create(screen);
+  lv_obj_set_pos(obj, x, y);
+  lv_obj_set_size(obj, w, h);
+
+  lv_obj_set_style_bg_color(
+    obj, lv_color_hex(col), 0
+  );
+  lv_obj_set_style_bg_opa(
+    obj, LV_OPA_COVER, 0
+  );
+  lv_obj_set_style_border_width(obj, 0, 0);
+  lv_obj_set_style_radius(obj, radius, 0);
+  lv_obj_set_style_pad_all(obj, 0, 0);
+  lv_obj_clear_flag(
+    obj, LV_OBJ_FLAG_SCROLLABLE
+  );
+  return obj;
+}
+
+static lv_obj_t *make_circle(
+  int x, int y, int size, uint32_t col
+) {
+  return make_rect(
+    x, y, size, size, col,
+    LV_RADIUS_CIRCLE
+  );
+}
+
+// ------------------------------------
+// LARGE TEXT — BUILT FROM LINES
+// ------------------------------------
+
+// Large LVGL labels use the largest
+// enabled Montserrat font.
+// Falls back to the guaranteed 14px font.
+
+static const lv_font_t *big_font() {
+#if LV_FONT_MONTSERRAT_48
+  return &lv_font_montserrat_48;
+#elif LV_FONT_MONTSERRAT_40
+  return &lv_font_montserrat_40;
+#elif LV_FONT_MONTSERRAT_36
+  return &lv_font_montserrat_36;
+#elif LV_FONT_MONTSERRAT_28
+  return &lv_font_montserrat_28;
+#else
+  return &lv_font_montserrat_14;
+#endif
+}
+
+
+static lv_obj_t *large_text(
+  const char *txt,
+  int y,
+  uint32_t col
+) {
+  lv_obj_t *obj = lv_label_create(screen);
+
+  lv_label_set_text(obj, txt);
+
+  lv_obj_set_style_text_font(
+    obj,
+    &lv_font_montserrat_48,
+    0
+  );
+
+  lv_obj_set_style_text_color(
+    obj,
+    lv_color_hex(col),
+    0
+  );
+
+  lv_obj_set_style_text_align(
+    obj,
+    LV_TEXT_ALIGN_CENTER,
+    0
+  );
+
+
+
+  lv_obj_align(
+    obj,
+    LV_ALIGN_TOP_MID,
+    0,
+    y
+  );
+
+  return obj;
+}
+
+
+// ------------------------------------
+// SCREEN 0 — PINK CAT
+// ------------------------------------
+
+static void draw_cat() {
+  make_label("AGENT 003", 35, LIGHT);
+  make_label("DREAM COMPANION", 75, PINK);
+
+  make_rect(67, 142, 53, 80, PINK, 14);
+  make_rect(160, 142, 53, 80, PINK, 14);
+  make_rect(80, 154, 28, 48, LIGHT, 10);
+  make_rect(172, 154, 28, 48, LIGHT, 10);
+  make_rect(50, 176, 180, 139, PINK, 64);
+
+  eye_l = make_circle(95, 237, 17, BLACK);
+  eye_r = make_circle(168, 237, 17, BLACK);
+
+  make_circle(72, 264, 23, LIGHT);
+  make_circle(185, 264, 23, LIGHT);
+  make_circle(135, 263, 10, WHITE);
+
+  make_label("QUESTION REALITY", 356, WHITE);
+  make_label("TAP TO BEGIN", 416, LIGHT);
+}
+
+// ------------------------------------
+// SCREENS 1, 2, 3 — REALITY CHECKS
+// ------------------------------------
+
+static void draw_reality_check(
+  const char *line1,
+  const char *line2,
+  const char *line3,
+  uint32_t col
+) {
+  make_label("REALITY CHECK", 40, LIGHT);
+
+  large_text(line1, 135, col);
+  large_text(line2, 205, col);
+  large_text(line3, 275, col);
+
+  if (reminder_due) {
+    make_label(
+      "TIME TO CHECK REALITY",
+      380, PINK
+    );
+  }
+
+  make_label("TAP TO CONTINUE", 425, GRAY);
+}
+
+
+static void draw_clock() {
+  large_text("LOOK", 85, PINK);
+  large_text("AT THE", 190, PINK);
+  large_text("CLOCK", 295, PINK);
+}
+
+static void draw_read() {
+  large_text("READ", 85, PURPLE);
+  large_text("THIS", 190, PURPLE);
+  large_text("TWICE", 295, PURPLE);
+
+}
+
+// ------------------------------------
+// SCREEN 4 — CLASSIFIED SCANNER
+// ------------------------------------
+
+static void scanner_ring(int size) {
+  lv_obj_t *obj = lv_obj_create(screen);
+  lv_obj_set_size(obj, size, size);
+  lv_obj_align(
+    obj, LV_ALIGN_CENTER, 0, 0
+  );
+  lv_obj_set_style_bg_opa(
+    obj, LV_OPA_TRANSP, 0
+  );
+  lv_obj_set_style_border_color(
+    obj, lv_color_hex(GREEN), 0
+  );
+  lv_obj_set_style_border_width(obj, 2, 0);
+  lv_obj_set_style_radius(
+    obj, LV_RADIUS_CIRCLE, 0
+  );
+  lv_obj_set_style_pad_all(obj, 0, 0);
+  lv_obj_clear_flag(
+    obj, LV_OBJ_FLAG_SCROLLABLE
+  );
+}
+
+static void draw_scanner() {
+  make_label("CLASSIFIED", 62, GREEN);
+  make_label("DREAM SCANNER", 102, GREEN);
+
+  scanner_ring(170);
+  scanner_ring(125);
+  scanner_ring(75);
+
+  scan_dot = make_circle(
+    135, 223, 10, GREEN
+  );
+
+  make_label("SCANNING...", 350, GREEN);
+  make_label("SUBJECT: AGENT 003", 383, GREEN);
+  make_label("TAP TO CONTINUE", 427, GREEN);
+}
+
+// ------------------------------------
+// SCREEN 5 — DREAM INCUBATION
+// ------------------------------------
+
+static void draw_affirmation() {
+  make_label("DREAM INCUBATION", 65, LIGHT);
+
+  large_text("NEXT TIME", 140, WHITE);
+  large_text("I DREAM...", 205, WHITE);
+  large_text("I WILL KNOW", 270, PINK);
+  large_text("I'M DREAMING", 335, PINK);
+}
+
+// ------------------------------------
+// SCREEN 6 — GIANT LETTER A
+// ------------------------------------
+
+static lv_point_t a_left[] = {
+  {45, 335}, {140, 110}
+};
+static lv_point_t a_right[] = {
+  {140, 110}, {235, 335}
+};
+static lv_point_t a_bar[] = {
+  {85, 255}, {195, 255}
+};
+
+static void line_shape(
+  lv_point_t *pts, uint32_t col, int width
+) {
+  lv_obj_t *obj = lv_line_create(screen);
+  lv_line_set_points(obj, pts, 2);
+  lv_obj_set_style_line_color(
+    obj, lv_color_hex(col), 0
+  );
+  lv_obj_set_style_line_width(obj, width, 0);
+  lv_obj_set_style_line_rounded(obj, true, 0);
+}
+
+static void draw_a() {
+  line_shape(a_left, PINK, 22);
+  line_shape(a_right, PINK, 22);
+  line_shape(a_bar, PINK, 18);
+}
+
+// ------------------------------------
+// RENDER
+// ------------------------------------
+
+static void render_screen() {
+  lv_obj_clean(screen);
+
+  eye_l = NULL;
+  eye_r = NULL;
+  scan_dot = NULL;
+  blinking = false;
+
+  switch (mode) {
+    case 0: draw_cat(); break;
+    case 1: draw_fingers(); break;
+    case 2: draw_clock(); break;
+    case 3: draw_read(); break;
+    case 4: draw_scanner(); break;
+    case 5: draw_affirmation(); break;
+    case 6: draw_a(); break;
+  }
+}
+
+// ------------------------------------
+// ANIMATION
+// ------------------------------------
+
+static void animation_tick(lv_timer_t *timer) {
+  (void)timer;
+  frame_count++;
+
+  if (mode == 0 && eye_l && eye_r) {
+    if (frame_count % 70 == 0) {
+      blinking = !blinking;
+      lv_obj_set_height(
+        eye_l, blinking ? 3 : 17
+      );
+      lv_obj_set_height(
+        eye_r, blinking ? 3 : 17
+      );
+    }
+  }
+
+  if (mode == 4 && scan_dot) {
+    float r = 82.0f;
+    int x = 140 + (int)(cosf(scan_angle) * r);
+    int y = 228 + (int)(sinf(scan_angle) * r);
+    lv_obj_set_pos(scan_dot, x - 5, y - 5);
+
+    scan_angle += 0.08f;
+    if (scan_angle > 6.283185f)
+      scan_angle -= 6.283185f;
+  }
+}
+
+// ------------------------------------
+// TOUCH
+// ------------------------------------
+
+static void tapped(lv_event_t *event) {
+  if (lv_event_get_code(event) != LV_EVENT_CLICKED)
+    return;
+
+  mode = (mode + 1) % 7;
+  reminder_due = false;
+  render_screen();
+
+  Serial.print("SCREEN: ");
+  Serial.println(mode + 1);
+}
+
+// ------------------------------------
+// TWO-HOUR REMINDER
+// ------------------------------------
+
+static void reminder_tick(lv_timer_t *timer) {
+  (void)timer;
+  reminder_due = true;
+  mode = 1;
+  render_screen();
+  Serial.println("REALITY CHECK REMINDER");
+}
+
+// ------------------------------------
+// ENTRY POINT FOR WAVESHARE DRIVER
+// ------------------------------------
+
+extern "C" void agent003_ui_begin(void) {
+  screen = lv_obj_create(NULL);
+
+  lv_obj_set_style_bg_color(
+    screen, lv_color_black(), 0
+  );
+  lv_obj_set_style_bg_opa(
+    screen, LV_OPA_COVER, 0
+  );
+  lv_obj_set_style_border_width(screen, 0, 0);
+  lv_obj_clear_flag(
+    screen, LV_OBJ_FLAG_SCROLLABLE
+  );
+
+  lv_obj_add_event_cb(
+    screen, tapped, LV_EVENT_CLICKED, NULL
+  );
+
+  lv_scr_load(screen);
+  mode = 0;
+  render_screen();
+
+  lv_timer_create(animation_tick, 50, NULL);
+  lv_timer_create(
+    reminder_tick, 7200000UL, NULL
+  );
+
+  Serial.println("AGENT 003 UI READY");
+}
+
+// ------------------------------------
+// SETUP
+// ------------------------------------
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  Serial.println("AGENT 003 STARTING");
+
+  Touch_Init();
+  lcd_lvgl_Init();
+
+  Serial.println("DISPLAY INITIALIZED");
+}
+
+void loop() {
+  delay(1000);
+}
