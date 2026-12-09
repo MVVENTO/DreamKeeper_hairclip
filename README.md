@@ -2,9 +2,9 @@
 
 ### A Wearable-Inspired Lucid Dream Reality-Check Interface
 
-\<pre>
+
 ╔══════════════════════════════════════╗
-║           CLASSIFIED FILE            ║
+║               ║
 ║                                      ║
 ║              AGENT 003               ║
 ║          LUCID DREAM DIVISION        ║
@@ -12,7 +12,7 @@
 ║       STATUS: DREAM PROTOCOL         ║
 ║       CLEARANCE: RESTRICTED          ║
 ╚══════════════════════════════════════╝
-\</pre>
+
 
 **AGENT 003** is an interactive lucid-dream-inspired interface built using the **Waveshare ESP32-S3 Touch AMOLED 1.64 V1.1**, LVGL 8.x, and the original Waveshare display drivers.
 
