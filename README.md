@@ -2,9 +2,9 @@
 
 ### A Wearable-Inspired Lucid Dream Reality-Check Interface
 
-
+```text
 ╔══════════════════════════════════════╗
-║               ║
+║           CLASSIFIED FILE            ║
 ║                                      ║
 ║              AGENT 003               ║
 ║          LUCID DREAM DIVISION        ║
@@ -12,11 +12,11 @@
 ║       STATUS: DREAM PROTOCOL         ║
 ║       CLEARANCE: RESTRICTED          ║
 ╚══════════════════════════════════════╝
-
+```
 
 **AGENT 003** is an interactive lucid-dream-inspired interface built using the **Waveshare ESP32-S3 Touch AMOLED 1.64 V1.1**, LVGL 8.x, and the original Waveshare display drivers.
 
-Designed as a miniature digital dream companion, the project guides users through a sequence of seven interactive screens featuring reality checks, a classified dream scanner, dream incubation affirmations, and a playful pink animated cat.
+Designed as a miniature digital dream companion, the project guides users through seven interactive screens featuring reality checks, a classified dream scanner, dream incubation affirmations, and a playful pink animated cat.
 
 The objective is to build a habit of questioning reality while awake, potentially making reality-check routines easier to remember during dreams.
 
@@ -42,14 +42,12 @@ The objective is to build a habit of questioning reality while awake, potentiall
 ## 🛠️ Hardware
 
 **Main hardware:**
-
 - Waveshare ESP32-S3 Touch AMOLED 1.64 V1.1.
 - ESP32-S3 microcontroller.
 - AMOLED touchscreen display.
 - FT3168 capacitive touch controller.
 
 **Additional requirements:**
-
 - USB connection for programming and power.
 - Computer with Arduino IDE.
 
@@ -57,19 +55,17 @@ No external sensors, SD card, or wireless connection are required for the curren
 
 ## 💻 Software & Libraries
 
-| Library / Component | Purpose                          |
-| ------------------- | -------------------------------- |
-| Arduino framework   | Embedded application development |
-| LVGL 8.x            | Graphics and user interface      |
-| lcd_bsp.h           | Waveshare LCD board support      |
-| FT3168              | Capacitive touchscreen interface |
-| math.h              | Scanner animation calculations   |
+| Library / Component | Purpose |
+|---|---|
+| Arduino framework | Embedded application development |
+| LVGL 8.x | Graphics and user interface |
+| lcd_bsp.h | Waveshare LCD board support |
+| FT3168 | Capacitive touchscreen interface |
+| math.h | Scanner animation calculations |
 
 **Important:** Use the original Waveshare driver files compatible with the AMOLED display and LVGL 8.x.
 
 ## 📁 Project Structure
-
-Suggested project organization:
 
 ```text
 AGENT_003_LUCID_DREAM/
@@ -89,16 +85,11 @@ The `agent003_ui_begin()` function is the entry point for initializing the inter
 
 ## 🎮 The Seven Dream Screens
 
-The interface contains seven interactive screens. Each screen represents a different reality-check or dream-awareness prompt.
-
 ### 00 — Pink Cat: Dream Companion
-
-\<pre>        /\     /\       /  \\\_\_\_/  \      |  ●     ●  |      |     ♡     |       \\\_\_\_\_\_\_\_\_\_/         AGENT 003     DREAM COMPANION    QUESTION REALITY \</pre>
 
 The starting screen introduces the pink cat, the visual identity of Agent 003.
 
 Features:
-
 - Custom-drawn pink cat.
 - Animated blinking eyes.
 - Pink and pastel color palette.
@@ -108,17 +99,6 @@ Features:
 
 ### 01 — Count Your Fingers
 
-\<pre>
-&#x20;      REALITY CHECK
-
-&#x20;           01
-&#x20;           02
-&#x20;           03
-
-&#x20;      COUNT YOUR
-&#x20;        FINGERS
-\</pre>
-
 A classic reality-check prompt.
 
 Look at your hands and count your fingers. Consider whether your hands appear normal and consistent.
@@ -126,8 +106,6 @@ Look at your hands and count your fingers. Consider whether your hands appear no
 **Purpose:** Encourage a repeatable observation habit that can also be practiced during dreams.
 
 ### 02 — Look At The Clock
-
-\<pre>            LOOK            AT THE            CLOCK \</pre>
 
 A time-based reality-check prompt.
 
@@ -137,8 +115,6 @@ Look at a clock, look away, and look again. Observe whether the displayed time r
 
 ### 03 — Read This Twice
 
-\<pre>            READ             THIS            TWICE \</pre>
-
 A text-based reality check.
 
 Read a piece of text, look away, and read it again. Notice whether the words remain stable.
@@ -147,12 +123,9 @@ Read a piece of text, look away, and read it again. Notice whether the words rem
 
 ### 04 — Classified Dream Scanner
 
-\<pre>        CLASSIFIED        DREAM SCANNER             ◎         ◎  ●  ◎          SCANNING...      SUBJECT: AGENT 003 \</pre>
-
 The classified scanner introduces a science-fiction-inspired dream analysis interface.
 
 Features:
-
 - Three concentric scanning rings.
 - Animated green scanning indicator.
 - Rotating scan position.
@@ -164,18 +137,6 @@ The scanner uses mathematical calculations to animate the scanning dot around a 
 
 ### 05 — Dream Incubation
 
-\<pre>
-&#x20;      DREAM INCUBATION
-
-&#x20;        NEXT TIME
-
-&#x20;        I DREAM...
-
-&#x20;        I WILL KNOW
-
-&#x20;       I'M DREAMING
-\</pre>
-
 An affirmation screen designed to reinforce dream-awareness intentions.
 
 The user is presented with a simple statement:
@@ -186,34 +147,25 @@ This is inspired by the concept of prospective memory and dream incubation.
 
 ### 06 — Giant Letter A
 
-\<pre>
-&#x20;            /\\
-&#x20;           /  \\
-&#x20;          /    \\
-&#x20;         /\_\_\_\_\_\_\\
-\</pre>
-
 A minimalist visual prompt consisting of a large pink letter A.
 
 The letter is rendered using LVGL line objects.
 
 It serves as the final screen in the interactive sequence.
 
----
-
 ## 👆 Touchscreen Navigation
 
 The interface uses capacitive touchscreen input through the FT3168 driver.
 
-| Action               | Result                            |
-| -------------------- | --------------------------------- |
-| Tap Pink Cat         | Advance to finger-counting screen |
-| Tap Finger Check     | Advance to clock screen           |
-| Tap Clock            | Advance to reading screen         |
-| Tap Read This Twice  | Open classified scanner           |
-| Tap Scanner          | Open dream incubation             |
-| Tap Dream Incubation | Open Giant A                      |
-| Tap Giant A          | Return to Pink Cat                |
+| Action | Result |
+|---|---|
+| Tap Pink Cat | Advance to finger-counting screen |
+| Tap Finger Check | Advance to clock screen |
+| Tap Clock | Advance to reading screen |
+| Tap Read This Twice | Open classified scanner |
+| Tap Scanner | Open dream incubation |
+| Tap Dream Incubation | Open Giant A |
+| Tap Giant A | Return to Pink Cat |
 
 The screens cycle continuously through all seven modes.
 
@@ -255,15 +207,15 @@ AGENT 003 uses a soft cyberpunk and dreamcore-inspired visual language.
 
 **Color palette:**
 
-| Color      | Hexadecimal | Application        |
-| ---------- | ----------- | ------------------ |
-| Black      | `#000000`   | Background         |
-| White      | `#FFFFFF`   | Text               |
-| Pink       | `#FF69C5`   | Cat and highlights |
-| Light Pink | `#FFD1EB`   | Secondary accents  |
-| Green      | `#00FF88`   | Scanner            |
-| Purple     | `#B987FF`   | Reading prompt     |
-| Gray       | `#999999`   | Navigation labels  |
+| Color | Hexadecimal | Application |
+|---|---|---|
+| Black | `#000000` | Background |
+| White | `#FFFFFF` | Text |
+| Pink | `#FF69C5` | Cat and highlights |
+| Light Pink | `#FFD1EB` | Secondary accents |
+| Green | `#00FF88` | Scanner |
+| Purple | `#B987FF` | Reading prompt |
+| Gray | `#999999` | Navigation labels |
 
 The interface is intentionally minimalist, with large text, high-contrast elements, and simple geometric graphics.
 
@@ -283,15 +235,15 @@ The project demonstrates several embedded development concepts:
 
 **Application states:**
 
-| Mode | Screen             |
-| ---- | ------------------ |
-| 0    | Pink Cat           |
-| 1    | Count Your Fingers |
-| 2    | Look At The Clock  |
-| 3    | Read This Twice    |
-| 4    | Classified Scanner |
-| 5    | Dream Incubation   |
-| 6    | Giant A            |
+| Mode | Screen |
+|---|---|
+| 0 | Pink Cat |
+| 1 | Count Your Fingers |
+| 2 | Look At The Clock |
+| 3 | Read This Twice |
+| 4 | Classified Scanner |
+| 5 | Dream Incubation |
+| 6 | Giant A |
 
 ## ⚙️ Installation & Setup
 
@@ -344,26 +296,22 @@ AGENT 003 UI READY
 ## 🔧 Troubleshooting
 
 **Display does not initialize**
-
 - Verify the original Waveshare LCD driver files.
 - Check the board configuration.
 - Confirm LVGL compatibility.
 - Verify display initialization.
 
 **Touchscreen does not respond**
-
 - Check FT3168 driver compatibility.
 - Verify touchscreen initialization.
 - Confirm the Waveshare touch controller configuration.
 
 **Compilation errors involving LVGL fonts**
-
 - Verify LVGL 8.x is installed.
 - Check the font configuration in `lv_conf.h`.
 - Ensure the required Montserrat fonts are enabled.
 
 **Animation does not work**
-
 - Verify that LVGL timers are running.
 - Confirm that the LVGL task handler is being called by the Waveshare application.
 - Check that screen objects are valid before updating them.
@@ -392,15 +340,18 @@ It is not a medical device or a scientifically validated method for inducing luc
 ## 💗 Credits
 
 **Project:** AGENT 003 — LUCID DREAM EDITION
+
 **Platform:** Waveshare ESP32-S3 Touch AMOLED 1.64 V1.1
+
 **Framework:** Arduino + LVGL 8.x
+
 **Touch Controller:** FT3168
 
 Created as an exploration of embedded systems, interactive technology, dream-inspired interfaces, and digital art.
 
 ---
 
-\<pre>
+```text
 ╔══════════════════════════════════════╗
 ║                                      ║
 ║             AGENT 003                ║
@@ -411,6 +362,6 @@ Created as an exploration of embedded systems, interactive technology, dream-ins
 ║                                      ║
 ║           END OF FILE                ║
 ╚══════════════════════════════════════╝
-\</pre>
+```
 
 **WAKE UP, AGENT.** 🌙
